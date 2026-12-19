@@ -316,6 +316,17 @@ async function start() {
   }
 }
 
+// Service worker for installation and offline play. Only where it makes sense:
+// served over http(s), not in test mode and not inside sandboxed embeds (those refuse it).
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  if (new URLSearchParams(location.search).has('test')) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => { /* e.g. sandboxed iframe – the app still works */ });
+  });
+}
+registerServiceWorker();
+
 function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 function localStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function localStorageSet(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* ignore */ } }

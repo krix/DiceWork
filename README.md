@@ -2,6 +2,10 @@
 
 A 3D simulation of real tabletop dice (D4, D6, D8, D10, D%, D12, D20) with physically accurate rolling. Runs in the browser on phones and desktops and is meant as the foundation for your own game.
 
+**▶ Play: https://krix.github.io/DiceWork/**
+
+DiceWork is a Progressive Web App: install it on your phone (Android: browser menu → "Install app"; iPhone/iPad: Safari → Share → "Add to Home Screen") and it runs full screen and offline.
+
 - **Graphics:** [three.js](https://threejs.org) with PBR materials, crystal with refraction, dispersion and visible back facets, environment reflections, soft shadows and engraved numbers. The numbers are stored as a distance field and stay sharp at every zoom level. When nothing moves, the scene is rendered at full pixel density (up to 3×).
 - **Physics:** [Rapier](https://rapier.rs) (Rust → WebAssembly), fixed time step at 960 Hz – verified to conserve energy
 - **Sound:** synthesized impact sounds (Web Audio), depending on material and impact strength
@@ -18,6 +22,12 @@ npm run test:fairness  # fairness test: thousands of throws without graphics + c
 npm run test:energy    # energy audit: finds unphysical "jumps"
 npm test               # both
 ```
+
+## Deployment
+
+Every push to `main` runs `.github/workflows/deploy.yml`: it installs the dependencies, runs the physics tests (`npm run test:ci`), builds the app and deploys `dist/` to GitHub Pages. One-time setup in the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+The PWA parts live in `public/`: `manifest.webmanifest`, the service worker `sw.js` (stale-while-revalidate: starts instantly from the cache and picks up new versions on the next launch) and the icons in `public/icons/`.
 
 ## Controls
 
@@ -70,7 +80,8 @@ src/
     textures.js      procedural felt and wood
   audio/DiceAudio.js impact sounds
   ui/hud.css         user interface
-  main.js            wiring of UI, input and main loop
+  main.js            wiring of UI, input, main loop and service-worker registration
+public/              PWA manifest, service worker, app icons (copied to dist/ as-is)
 tests/fairness.mjs      statistical test
 tests/energy-audit.mjs  energy conservation / jump detection
 ```
